@@ -99,6 +99,23 @@ int main() {
     }
 
     {
+        const std::string path = temp_path("crlf.ppm");
+        std::string body = "P6\r\n1 1\r\n255\r\n";
+        body.append({static_cast<char>(10), static_cast<char>(20), static_cast<char>(30)});
+        write_text(path, body);
+        auto img = pixelforge::load_ppm(path);
+        expect(img.rgb == std::vector<uint8_t>({10, 20, 30}), "P6 CRLF header");
+    }
+
+    {
+        const std::string path = temp_path("large-maxval.ppm");
+        write_text(path, "P3\n1 1\n2147483647\n2147483647 1073741824 0\n");
+        auto img = pixelforge::load_ppm(path);
+        expect(img.rgb == std::vector<uint8_t>({255, 127, 0}),
+               "P3 large maxval scales without overflow");
+    }
+
+    {
         bool threw = false;
         try {
             pixelforge::Image bad;

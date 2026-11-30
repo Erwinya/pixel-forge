@@ -1,7 +1,9 @@
 #include "image.hpp"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <cstdint>
 #include <fstream>
 #include <limits>
 #include <sstream>
@@ -35,6 +37,12 @@ std::size_t expected_bytes(int w, int h) {
     return static_cast<std::size_t>(pixels * 3);
 }
 
+uint8_t scale_sample(int value, int maxv) {
+    const auto scaled = static_cast<std::uint64_t>(value) * 255u /
+                        static_cast<std::uint64_t>(maxv);
+    return static_cast<uint8_t>(scaled);
+}
+
 }  // namespace
 
 void validate_image(const Image &img) {
@@ -65,7 +73,16 @@ Image load_ppm(const std::string &path) {
     if (magic == "P6" && maxv > 255) {
         throw std::runtime_error("unsupported 16-bit P6 maxval");
     }
-    if (magic == "P6") in.get();  // consume single whitespace
+    if (magic == "P6") {
+        const int separator = in.get();
+        if (separator == std::char_traits<char>::eof() ||
+            !std::isspace(static_cast<unsigned char>(separator))) {
+            throw std::runtime_error("invalid PPM header separator");
+        }
+        if (separator == '\r' && in.peek() == '\n') {
+            in.get();
+        }
+    }
 
     Image img;
     img.width = w;
@@ -78,7 +95,7 @@ Image load_ppm(const std::string &path) {
             in >> v;
             if (!in) throw std::runtime_error("truncated PPM data");
             if (v < 0 || v > maxv) throw std::runtime_error("PPM sample out of range");
-            img.rgb[i] = static_cast<uint8_t>((v * 255) / maxv);
+            img.rgb[i] = scale_sample(v, maxv);
         }
     } else {
         in.read(reinterpret_cast<char *>(img.rgb.data()),
@@ -88,7 +105,7 @@ Image load_ppm(const std::string &path) {
         }
         if (maxv != 255) {
             for (uint8_t &v : img.rgb) {
-                v = static_cast<uint8_t>((static_cast<int>(v) * 255) / maxv);
+                v = scale_sample(v, maxv);
             }
         }
     }
