@@ -3,6 +3,7 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <string>
 
 namespace {
@@ -52,6 +53,8 @@ int main() {
         expect(blurred.rgb == img.rgb, "radius 0 is identity");
         auto soft = pixelforge::box_blur(img, 1);
         expect(soft.rgb[0] > 0 && soft.rgb[0] < 255, "blur averages neighbors");
+        auto huge = pixelforge::box_blur(img, std::numeric_limits<int>::max());
+        expect(huge.rgb == soft.rgb, "large blur radius is clamped safely");
     }
 
     {

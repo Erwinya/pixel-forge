@@ -140,13 +140,15 @@ Image box_blur(const Image &img, int radius) {
     validate_image(img);
     if (radius < 0) throw std::runtime_error("blur radius must be >= 0");
     if (radius == 0) return img;
+    const int effective_radius =
+        std::min(radius, std::max(img.width, img.height) - 1);
     Image out = img;
     for (int y = 0; y < img.height; ++y) {
         for (int x = 0; x < img.width; ++x) {
-            int sum[3] = {0, 0, 0};
-            int count = 0;
-            for (int dy = -radius; dy <= radius; ++dy) {
-                for (int dx = -radius; dx <= radius; ++dx) {
+            std::uint64_t sum[3] = {0, 0, 0};
+            std::uint64_t count = 0;
+            for (int dy = -effective_radius; dy <= effective_radius; ++dy) {
+                for (int dx = -effective_radius; dx <= effective_radius; ++dx) {
                     int xx = x + dx;
                     int yy = y + dy;
                     if (xx < 0 || yy < 0 || xx >= img.width || yy >= img.height) continue;
