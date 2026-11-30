@@ -29,6 +29,8 @@ build\pixel-forge.exe --op gray --in samples\checker.ppm --out build\gray.ppm
 
 ## Test
 
+The test targets run the image unit tests and a CLI smoke check:
+
 ```bash
 make test
 ```

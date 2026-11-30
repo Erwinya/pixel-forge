@@ -20,8 +20,11 @@ src/%.o: src/%.cpp include/image.hpp
 $(TEST_TARGET): tests/test_image.cpp $(LIB_SRCS) include/image.hpp
 	$(CXX) $(CXXFLAGS) $(CPPFLAGS) -o $@ tests/test_image.cpp $(LIB_SRCS)
 
-test: $(TEST_TARGET)
+test: $(TARGET) $(TEST_TARGET)
 	./$(TEST_TARGET)
+	./$(TARGET) --op threshold --threshold 128 --in samples/checker.ppm --out test-smoke.ppm
+	test -s test-smoke.ppm
+	rm -f test-smoke.ppm
 
 clean:
-	rm -f $(OBJS) $(TARGET) $(TARGET).exe $(TEST_TARGET) $(TEST_TARGET).exe
+	rm -f $(OBJS) $(TARGET) $(TARGET).exe $(TEST_TARGET) $(TEST_TARGET).exe test-smoke.ppm
