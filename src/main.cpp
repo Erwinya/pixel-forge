@@ -35,20 +35,27 @@ int main(int argc, char **argv) {
     int cutoff = 128;
 
     try {
+        auto require_value = [&](int &idx, const std::string &flag) -> std::string {
+            if (idx + 1 >= argc) {
+                throw std::invalid_argument("missing value for " + flag);
+            }
+            return argv[++idx];
+        };
+
         for (int i = 1; i < argc; ++i) {
             std::string arg = argv[i];
-            if (arg == "--op" && i + 1 < argc) {
-                op = argv[++i];
-            } else if (arg == "--in" && i + 1 < argc) {
-                input = argv[++i];
-            } else if (arg == "--out" && i + 1 < argc) {
-                output = argv[++i];
-            } else if (arg == "--radius" && i + 1 < argc) {
-                radius = parse_nonneg(argv[++i], "radius");
-            } else if (arg == "--threshold" && i + 1 < argc) {
-                cutoff = parse_threshold(argv[++i]);
+            if (arg == "--op") {
+                op = require_value(i, arg);
+            } else if (arg == "--in") {
+                input = require_value(i, arg);
+            } else if (arg == "--out") {
+                output = require_value(i, arg);
+            } else if (arg == "--radius") {
+                radius = parse_nonneg(require_value(i, arg), "radius");
+            } else if (arg == "--threshold") {
+                cutoff = parse_threshold(require_value(i, arg));
             } else if (arg == "--help" || arg == "-h") {
-                std::cout << "Usage: pixel-forge --op gray|blur|edges|threshold --in in.ppm --out out.ppm\n"
+                std::cout << "Usage: pixel-forge --op gray|invert|blur|edges|threshold --in in.ppm --out out.ppm\n"
                           << "       [--radius N] [--threshold 0..255]\n";
                 return 0;
             } else if (arg.rfind("--", 0) == 0) {
@@ -69,6 +76,8 @@ int main(int argc, char **argv) {
         pixelforge::Image out;
         if (op == "gray") {
             out = pixelforge::to_grayscale(img);
+        } else if (op == "invert") {
+            out = pixelforge::invert(img);
         } else if (op == "blur") {
             out = pixelforge::box_blur(img, radius);
         } else if (op == "edges") {
@@ -82,6 +91,9 @@ int main(int argc, char **argv) {
         pixelforge::save_ppm(output, out);
         std::cout << "wrote " << output << " (" << out.width << "x" << out.height << ")\n";
         return 0;
+    } catch (const std::invalid_argument &ex) {
+        std::cerr << "error: " << ex.what() << '\n';
+        return 2;
     } catch (const std::exception &ex) {
         std::cerr << "error: " << ex.what() << '\n';
         return 1;

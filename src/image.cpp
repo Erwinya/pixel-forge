@@ -64,7 +64,9 @@ Image load_ppm(const std::string &path) {
     }
     skip_comments(in);
     int w = 0, h = 0, maxv = 0;
-    in >> w >> h;
+    in >> w;
+    skip_comments(in);
+    in >> h;
     skip_comments(in);
     in >> maxv;
     if (!in || w <= 0 || h <= 0 || maxv <= 0) {
@@ -92,6 +94,7 @@ Image load_ppm(const std::string &path) {
     if (magic == "P3") {
         for (std::size_t i = 0; i < img.rgb.size(); ++i) {
             int v = 0;
+            skip_comments(in);
             in >> v;
             if (!in) throw std::runtime_error("truncated PPM data");
             if (v < 0 || v > maxv) throw std::runtime_error("PPM sample out of range");
@@ -105,6 +108,7 @@ Image load_ppm(const std::string &path) {
         }
         if (maxv != 255) {
             for (uint8_t &v : img.rgb) {
+                if (v > maxv) throw std::runtime_error("PPM sample out of range");
                 v = scale_sample(v, maxv);
             }
         }
@@ -132,6 +136,15 @@ Image to_grayscale(const Image &img) {
             uint8_t yv = static_cast<uint8_t>(0.299 * r + 0.587 * g + 0.114 * b);
             out.rgb[i] = out.rgb[i + 1] = out.rgb[i + 2] = yv;
         }
+    }
+    return out;
+}
+
+Image invert(const Image &img) {
+    validate_image(img);
+    Image out = img;
+    for (uint8_t &c : out.rgb) {
+        c = static_cast<uint8_t>(255 - c);
     }
     return out;
 }

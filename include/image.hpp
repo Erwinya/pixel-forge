@@ -18,6 +18,7 @@ Image load_ppm(const std::string &path);
 void save_ppm(const std::string &path, const Image &img);
 
 Image to_grayscale(const Image &img);
+Image invert(const Image &img);
 Image box_blur(const Image &img, int radius);
 Image sobel_edges(const Image &img);
 Image threshold(const Image &img, uint8_t cutoff);
