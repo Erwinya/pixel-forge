@@ -3,6 +3,7 @@
 Minimal image processing toolkit in C++17 for **PPM** images:
 
 - grayscale
+- color inversion
 - box blur
 - Sobel edge detection
 - binary threshold
@@ -43,7 +44,7 @@ build.bat test
 
 | Flag | Default | Meaning |
 |------|---------|---------|
-| `--op` | required | `gray`, `blur`, `edges`, or `threshold` |
+| `--op` | required | `gray`, `invert`, `blur`, `edges`, or `threshold` |
 | `--in` | required | Input PPM path |
 | `--out` | required | Output PPM path |
 | `--radius` | `1` | Box-blur radius (`>= 0`) |

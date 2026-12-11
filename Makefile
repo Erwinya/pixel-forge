@@ -24,6 +24,8 @@ test: $(TARGET) $(TEST_TARGET)
 	./$(TEST_TARGET)
 	./$(TARGET) --op threshold --threshold 128 --in samples/checker.ppm --out test-smoke.ppm
 	test -s test-smoke.ppm
+	./$(TARGET) --op invert --in samples/checker.ppm --out test-smoke.ppm
+	test -s test-smoke.ppm
 	rm -f test-smoke.ppm
 
 clean:

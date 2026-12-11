@@ -44,6 +44,16 @@ int main() {
     {
         pixelforge::Image img;
         img.width = 2;
+        img.height = 1;
+        img.rgb = {0, 100, 255, 10, 20, 30};
+        auto inv = pixelforge::invert(img);
+        expect(inv.rgb == std::vector<uint8_t>({255, 155, 0, 245, 235, 225}), "invert flips channels");
+        expect(pixelforge::invert(inv).rgb == img.rgb, "double invert is identity");
+    }
+
+    {
+        pixelforge::Image img;
+        img.width = 2;
         img.height = 2;
         img.rgb = {
             0, 0, 0, 255, 255, 255,
@@ -116,6 +126,38 @@ int main() {
         auto img = pixelforge::load_ppm(path);
         expect(img.rgb == std::vector<uint8_t>({255, 127, 0}),
                "P3 large maxval scales without overflow");
+    }
+
+    {
+        const std::string path = temp_path("comments.ppm");
+        write_text(path, "P3\n1 # width comment\n1 # height comment\n255\n# pixel comment\n12 34 # mid\n56\n");
+        auto img = pixelforge::load_ppm(path);
+        expect(img.rgb == std::vector<uint8_t>({12, 34, 56}),
+               "P3 comments between header fields and samples");
+    }
+
+    {
+        const std::string path = temp_path("p6-maxval.ppm");
+        std::string body = "P6\n1 1\n15\n";
+        body.append({static_cast<char>(15), static_cast<char>(0), static_cast<char>(5)});
+        write_text(path, body);
+        auto img = pixelforge::load_ppm(path);
+        expect(img.rgb == std::vector<uint8_t>({255, 0, 85}),
+               "P6 maxval < 255 scales samples");
+    }
+
+    {
+        bool threw = false;
+        try {
+            const std::string path = temp_path("p6-oob.ppm");
+            std::string body = "P6\n1 1\n15\n";
+            body.append({static_cast<char>(16), static_cast<char>(0), static_cast<char>(0)});
+            write_text(path, body);
+            pixelforge::load_ppm(path);
+        } catch (const std::exception &) {
+            threw = true;
+        }
+        expect(threw, "P6 sample exceeding maxval throws");
     }
 
     {

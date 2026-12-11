@@ -18,6 +18,9 @@ if /I "%~1"=="test" (
   build\pixel-forge.exe --op threshold --threshold 128 --in samples\checker.ppm --out build\smoke.ppm
   if errorlevel 1 exit /b 1
   if not exist build\smoke.ppm exit /b 1
+  build\pixel-forge.exe --op invert --in samples\checker.ppm --out build\smoke.ppm
+  if errorlevel 1 exit /b 1
+  if not exist build\smoke.ppm exit /b 1
   del build\smoke.ppm
   echo Tests passed.
   goto :eof
